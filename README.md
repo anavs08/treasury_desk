@@ -1,23 +1,29 @@
 # U.S. Treasury Desk
 
-I built this [interactive Python dashboard](treasury_desk.ipynb) to track the U.S. Treasury curve and explore relative value across maturities. It combines cash yields, Treasury futures and auction results with tools for analyzing curve moves and sizing hedges by DV01, the estimated dollar impact of a one-basis-point change in yield.
+[Open in Google Colab](https://colab.research.google.com/github/anavs08/treasury_desk/blob/main/treasury_desk.ipynb) · [View the notebook on GitHub](treasury_desk.ipynb)
 
-## Example · Is the 5-year moving with its neighbors?
+During my time on the trading floor, I became particularly interested in rates and relative value trading. While putting together a trade pitch on the 3s5s7s Treasury butterfly, I spent a lot of time looking at how the 5-year Treasury was trading relative to the 3-year and the 7-year.
 
-Consider a session in which the 3-year yield rises 2 basis points, the 5-year rises 5 and the 7-year rises 4. The **Spreads** view shows two ways to read the same move.
+I wanted to keep following those moves throughout the day, so I built this dashboard in Python. It lets me follow the spreads I’m interested in alongside the rest of the Treasury curve, futures prices and the auction calendar.
+
+## How I look at the 3s5s7s butterfly
+
+Say the 5-year yield is up 5 basis points on the day. The first thing I’d want to know is how much the 3-year and 7-year moved. If they’re up 2 and 4 basis points respectively, the 5-year has cheapened relative to both wings. How much it’s cheapened depends on how I weight them.
 
 | 3s5s7s butterfly | Calculation using changes in basis points | Change |
 | --- | --- | ---: |
 | Equal wings | `2 × 5 − 2 − 4` | +4.00 bp |
 | 32/68 weighted wings | `5 − 0.32 × 2 − 0.68 × 4` | +1.64 bp |
 
-In this example, the 5-year yield rose 1.64 bp more than the weighted average of its neighbors. The equal-wing formula gives the 5-year leg twice the weight. Dividing its result by two puts both measures on the same scale, giving 2.00 bp versus 1.64 bp. The weights here apply to yield changes. The **DV01** view calculates hedge sizes separately.
+The equal-wing formula counts the 5-year move twice, so I divide the 4 bp result by two to put both measures on the same scale. On that basis, the 5-year cheapened by **2 bp** relative to the average of the wings and **1.64 bp** relative to the 32/68 mix.
 
-## Run the dashboard
+These are yield comparisons. When I’m looking at how to size a trade, I switch to **DV01** to see the estimated dollar impact of a one-basis-point move. That view covers two-leg curve trades and compares two ways of sizing a 2s5s10s butterfly.
 
-Download `treasury_desk.ipynb`, open it in [Google Colab](https://colab.research.google.com/) using **File → Upload notebook**, then select **Runtime → Run all**. A CPU runtime is sufficient. The dashboard opens on **Spreads**. Select **Refresh** to request a new snapshot.
+## Running the dashboard
 
-For a local session, run these commands in a Python environment from the repository root.
+Open the notebook in [Colab](https://colab.research.google.com/github/anavs08/treasury_desk/blob/main/treasury_desk.ipynb) and select **Runtime → Run all**. The dashboard opens on **Spreads**. Use **Refresh** to pull a new snapshot.
+
+To run it locally, use a Python environment and run these commands from the repository root.
 
 ```bash
 python -m pip install jupyterlab ipywidgets plotly "pandas>=2.1" numpy requests jinja2 anywidget
@@ -26,7 +32,7 @@ python -m jupyterlab treasury_desk.ipynb
 
 Run all cells in order. GitHub displays the source. Interactive charts and controls require a running notebook.
 
-## Dashboard views
+## What’s in the dashboard
 
 | View | What to look for |
 | --- | --- |
@@ -39,4 +45,6 @@ Run all cells in order. GitHub displays the source. Interactive charts and contr
 
 ## Data and assumptions
 
-The notebook requests quotes from CNBC and auction data from TreasuryDirect. It needs internet access. Quotes can be delayed or missing, and changes to either source may interrupt a refresh. The session diagnostics describe observed moves. The DV01 estimates use par bonds and omit security-specific coupons, settlement and financing costs.
+I use CNBC for cash yields and Treasury futures quotes and TreasuryDirect for auction data. Both feeds require an internet connection. Quotes can be delayed or missing, so it’s worth checking timestamps before comparing moves across markets.
+
+For DV01, I approximate each Treasury as a par bond using its yield and maturity. That gives me a starting point for sizing a trade. The calculation leaves out the specific bond’s coupon, settlement date and financing costs.
